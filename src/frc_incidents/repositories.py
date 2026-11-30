@@ -26,7 +26,16 @@ class IncidentCsvRepository:
 
     def load(self, path: str | Path) -> list[Incident]:
         """Devuelve una lista de ``Incident`` a partir de un CSV UTF-8."""
-        raise NotImplementedError("TODO: completar IncidentCsvRepository.load")
+        with Path(path).open(encoding="utf-8", newline="") as handle:  # Tarea 2: abre CSV UTF-8 y maneja saltos de línea.
+            return [  # Tarea 2: devuelve las filas convertidas a entidades del dominio.
+                Incident(  # Tarea 2: construye una incidencia para cada fila del archivo.
+                    incident_id=row["incident_id"],  # Tarea 2: lee el identificador de su columna.
+                    description=row["description"],  # Tarea 2: copia la descripción para validarla en Incident.
+                    amount_eur=float(row["amount_eur"]),  # Tarea 2: convierte el importe de texto a float.
+                    urgent=_as_bool(row["urgent"]),  # Tarea 2: convierte true/false y rechaza otros valores.
+                )
+                for row in csv.DictReader(handle)  # Tarea 2: lee filas accediendo a columnas por nombre.
+            ]  # Tarea 2: finaliza y devuelve la lista de incidencias.
 
 
 class TrainingCsvRepository:

@@ -57,9 +57,21 @@ def test_classifier_tokenizes_and_predicts(classifier) -> None:
     assert 0 <= confidence <= 1
 
 
-@pytest.mark.parametrize(("amount", "urgent", "expected"), [(20, False, "LOW"), (1_500, False, "MEDIUM"), (12_000, False, "HIGH"), (20, True, "HIGH")])
-def test_priority_policy(amount: float, urgent: bool, expected: str) -> None:
-    # Una sola prueba parametrizada documenta las cuatro ramas de la política.
+@pytest.mark.parametrize(  # Tarea 4: ejecuta el mismo contrato con varios límites de prioridad.
+    ("amount", "urgent", "expected"),  # Tarea 4: define los tres datos de cada caso de prueba.
+    [
+        (20, False, "LOW"),  # Tarea 4: conserva el caso original de importe bajo.
+        (1_500, False, "MEDIUM"),  # Tarea 4: conserva el caso original de importe medio.
+        (12_000, False, "HIGH"),  # Tarea 4: conserva el caso original de prioridad alta por importe.
+        (20, True, "HIGH"),  # Tarea 4: conserva el caso original de urgencia con importe bajo.
+        (999.99, False, "LOW"),  # Tarea 4: justo por debajo del umbral medio, queda LOW.
+        (1_000, False, "MEDIUM"),  # Tarea 4: el umbral de 1.000 EUR ya produce MEDIUM.
+        (9_999.99, False, "MEDIUM"),  # Tarea 4: justo por debajo de 10.000 EUR sigue MEDIUM.
+        (10_000, False, "HIGH"),  # Tarea 4: el umbral de 10.000 EUR ya produce HIGH.
+    ],  # Tarea 4: reúne los límites y la precedencia en una tabla parametrizada.
+)  # Tarea 4: aplica todos los casos definidos con pytest.
+def test_priority_policy(amount: float, urgent: bool, expected: str) -> None:  # Tarea 4: verifica la prioridad de cada combinación.
+    # Tarea 4: los límites y la urgencia cubren las decisiones de la política.
     assert PriorityPolicy().calculate(Incident("INC-1", "Descripción de prueba", amount, urgent)) == expected
 
 
